@@ -29,7 +29,7 @@ write(r/'report.json',meta('report',themeCollection={}))
 def uid(n):return f'{n:020}'
 write(r/'pages/pages.json',meta('pagesMetadata','1.0.0',pageOrder=[uid(1),uid(2)],activePageName=uid(1)))
 def field(s):
- t,k=s.split('.');return dict(field={('Measure' if t=='Dispatch' else 'Column'):dict(Expression=dict(SourceRef=dict(Entity=t)),Property=k)},queryRef=s,nativeQueryRef=k)
+ t,k=s.split('.');return dict(field={('Measure' if (t=='Dispatch' or (t=='Plants' and k!='plant')) else 'Column'):dict(Expression=dict(SourceRef=dict(Entity=t)),Property=k)},queryRef=s,nativeQueryRef=k)
 def visual(i,kind,pos,**fields):
  key=uid(10*j+i);x,y,w,h=pos
  write(path/'visuals'/key/'visual.json',meta('visualContainer','2.1.0',name=key,position=dict(x=x,y=y,width=w,height=h,z=i,tabOrder=i),visual=dict(visualType=kind,query=dict(queryState={k:dict(projections=[field(s) for s in v]) for k,v in fields.items()}))))
@@ -42,3 +42,12 @@ for j,name in enumerate(['Shift economics','Daily audit'],1):
  else:
   visual(2,'slicer',(235,15,1010,140),Values=['Shift.label'])
  visual(3,'tableEx',(235,382 if j==1 else 170,1020,312 if j==1 else 525),Values=(['Calendar.month'] if j==1 else ['Calendar.day','Shift.label'])+['Dispatch.'+m['name'] for m in tables[-1]['measures']])
+# Separate historical population: deliberately no relationships to simulated Dispatch.
+tab('Plants',pd.read_csv('plants.csv'),{'Sites':'COUNTROWS(Plants)','Mean site peak kW':'AVERAGE(Plants[peak_kW])','Morning kW':'AVERAGE(Plants[am_kW])','Noon kW':'AVERAGE(Plants[pm_kW])','Observed MWh':'SUM(Plants[MWh])','Lower noon sites':'COUNTROWS(FILTER(Plants,Plants[pm_kW] < Plants[am_kW])) + 0'})
+write('Lastfenster.SemanticModel/model.bim',dict(name='Lastfenster',compatibilityLevel=1567,model=dict(culture='en-US',defaultPowerBIDataSourceVersion='powerBI_V3',tables=tables,relationships=rels)))
+write(r/'pages/pages.json',meta('pagesMetadata','1.0.0',pageOrder=[uid(1),uid(2),uid(3)],activePageName=uid(1)))
+j=3;path=r/'pages'/uid(j)
+write(path/'page.json',meta('page',name=uid(j),displayName='German plants | 2016–17 measured loads',displayOption='FitToPage',height=720,width=1280))
+visual(1,'slicer',(18,15,215,675),Values=['Plants.plant'])
+visual(2,'clusteredColumnChart',(250,15,1000,330),Category=['Plants.plant'],Y=['Plants.Morning kW','Plants.Noon kW'])
+visual(3,'tableEx',(250,365,1000,335),Values=['Plants.plant','Plants.Mean site peak kW','Plants.Morning kW','Plants.Noon kW','Plants.Observed MWh','Plants.Lower noon sites'])

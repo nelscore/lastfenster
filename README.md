@@ -1,4 +1,15 @@
-# Lastfenster 2.0 | Industrial energy planning
+# Lastfenster 3.0 | Measured German industrial demand
+[Open dashboard](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/) · [Current source and offline report](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/Lastfenster-v3.zip) · [Power BI project](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/PowerBI.zip)
+
+**How representative is a 2 MW batch?** Only four of 50 sites reached a four-hour mean of at least 2 MW during the tested weekday windows (hourly starts 06–18). 35 sites had lower average daily peaks at 12–16 than at 08–12. Whole-site demand cannot identify controllable machines or prove customer savings. The 2025 prices and fictional plant are a separate case.
+
+**Praxischeck.** Die 50 Betriebe sind keine repräsentative Stichprobe. Nur vier erreichten im untersuchten Zeitfenster einen Vierstundenmittelwert von mindestens 2 MW. Eine verschiebbare Last ist damit nicht nachgewiesen.
+
+Source: Fritz Braeuer (2020), [Load profile data of 50 industrial plants in Germany for one year](https://doi.org/10.5281/zenodo.3899018), version 1.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Two disjoint groups of 20 (2016) and 30 (2017). MD5 verified. Converted interval ends to starts. Removed clock-change dates and 30–31 December 2017 (100 blank intervals). Retained 1,738,560 quarter-hour values. Weekdays include holidays. Daily peak = maximum quarter-hour average in each four-hour window. Comparisons use unrounded data.
+
+Run python plants.py to fetch the two CSVs, verify and aggregate. Then run python bi.py, python checks.py, python fetch.py and python verify.py. See DESKTOP.md for Windows acceptance checks. The third report page uses a separate Plants table. The PBIR schema checks passed. Desktop rendering and DAX engine results remain unverified. Earlier v2 archives retain the two-page report.
+
+## Lastfenster 2.0 | Industrial energy planning
 [Interactive dashboard · Deutsch / English](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/)
  
 **Decision.** Pilot the noon shift before buying dispatch software. In the simulated 2025 case the move from 08:00 saves €66,537 (34.1%). Flexibility beyond noon adds €2,774 after 31 moves at €120 each. This does not cover the illustrative €5,000 IT budget. The additional €6,000 initial investment is a scenario input. Five-year ROI = (5 × annual net benefit − upfront cost) / upfront cost. No discounting.

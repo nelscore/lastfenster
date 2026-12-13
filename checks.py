@@ -19,7 +19,7 @@ for p in Path('powerbi').rglob('*'):
 m=json.load(open('powerbi/Lastfenster.SemanticModel/model.bim'))['model']
 for t in m['tables']:
  b=t['partitions'][0]['source']['expression'].split('"')[1]
- assert len(base64.b64decode(b).splitlines())==1+(13 if t['name']=='Shift' else 251)
+ assert len(base64.b64decode(b).splitlines())==1+({'Shift':13,'Plants':50}.get(t['name'],251))
 z=pd.read_csv('predictions.csv')
 assert len(z)==4016 and round((z.actual-z.boost).abs().mean(),2)==28.28
 print('PASS schedule, DST boundaries, null rejection, BI snapshots, forecast')
