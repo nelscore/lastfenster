@@ -1,5 +1,5 @@
 # Power BI Desktop acceptance test
-Open powerbi/Lastfenster.pbip in Windows Power BI Desktop with project and enhanced report format support. The embedded snapshots need no local CSV paths. Select Refresh and check all ten pages for visual errors. These steps have not yet been performed in Desktop.
+Open powerbi/Lastfenster.pbip in Windows Power BI Desktop with project and enhanced report format support. The embedded snapshots need no local CSV paths. Select Refresh and check all ten pages for visual errors. Windows acceptance rendered all ten default pages and evaluated 24 DAX assertions on 18 December 2026. The instructions below also include manual interactions and save/reopen checks outside that automated scope. For results see https://github.com/nelscore/lastfenster/tree/main/docs.
 
 1. Shift economics — clear filters. Expected annual fixed gain €66,537.41 (unrounded €66,537.405), 31 moves, 2,008 MWh. Allow one cent for decimal rounding.
 2. Daily audit — select 2025-11 and 18:00. On 2025-11-25 the flexible cost including the fee is €1,830.265 before rounding. Clear filters.
