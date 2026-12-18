@@ -68,11 +68,13 @@ deploy/smoke.py
 deploy/tom.sh
 docs/CASE.md
 docs/DEPLOYMENT.md
+docs/DesktopResults.csv
 docs/LASTFENSTER-Investment.jpg
 docs/LASTFENSTER-Overview.jpg
 docs/METHODS.md
 docs/PORTFOLIO.md
 docs/VALIDATION.md
+docs/Windows.zip
 excel.py
 fetch.py
 forecast.py

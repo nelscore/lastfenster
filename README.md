@@ -4,7 +4,9 @@
 
 Browse [dashboard](dashboard), [SQL models](dbt/models), [Power BI](powerbi), [deployment](deploy) and [documentation](docs) directly on main. Clone the repository or extract the full release ZIP into an empty folder. Run `sh run.sh` after dependency installation.
 
-[Linux validation](https://github.com/nelscore/lastfenster/actions/workflows/validate.yml) rebuilds the analytics, replays the PostgreSQL load, reconciles dbt and checks the container over HTTP. [Windows acceptance](https://github.com/nelscore/lastfenster/actions/workflows/desktop.yml) tests Power BI Desktop separately. [Desktop kit](LASTFENSTER-Desktop.zip) · [DAX assertions](DesktopChecks.dax) · [Test instructions](START-HERE.md). Static validation covers 43 report files. Check the Windows job for actual rendering and DAX results.
+[Windows Desktop run](https://github.com/nelscore/lastfenster/actions/runs/50274561056) · [24/24 DAX results](docs/DesktopResults.csv) · [10 screenshots and checksums](docs/Windows.zip) · [Desktop project and evidence](LASTFENSTER-Desktop.zip)
+
+[Linux CI](https://github.com/nelscore/lastfenster/actions/runs/50273833607) rebuilt the checked-in sources, tested PostgreSQL and dbt, started Docker and checked HTTP downloads. The Windows job independently verified the nine loaded tables. Financial outcomes are simulated.
 
 **Should a German manufacturer change its shift, automate scheduling or invest in storage?** Test a noon start first. At the illustrative tariff, the battery destroys value. A trial must demonstrate that the batch can move without compromising output or raising the site's billing peak.
 
