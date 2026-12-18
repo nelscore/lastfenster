@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['PowerBI.zip']
+    paths: ['PowerBI.zip', 'DesktopChecks.dax', '.github/workflows/desktop.yml']
 permissions:
   contents: read
 jobs:
@@ -137,6 +137,7 @@ jobs:
           Inspect-BI 'refreshed'
           $pages=(Get-Content powerbi/Lastfenster.Report/definition/pages/pages.json -Raw|ConvertFrom-Json).pageOrder
           $seen=0
+          $problems=@()
           foreach($page in $pages){
            $title=(Get-Content "powerbi/Lastfenster.Report/definition/pages/$page/page.json" -Encoding UTF8 -Raw|ConvertFrom-Json).displayName
            $tab=@(Get-ElementsBI $main)|Where-Object{$_.Current.Name -eq $title -or $_.Current.Name -like "$title Page*"}|Select-Object -First 1
@@ -144,12 +145,16 @@ jobs:
             Start-Sleep 2
             Save-BIWindow $main "report-$page"
             @(Get-ElementsBI $main)|ForEach-Object{$_.Current.Name}|Set-Content "$dir\report-$page.txt" -Encoding UTF8
+            $problems+=@(Get-ElementsBI $main |Where-Object{
+             !$_.Current.IsOffscreen -and $_.Current.BoundingRectangle.Width -gt 0 -and $_.Current.BoundingRectangle.Height -gt 0 -and
+             $_.Current.Name -match '^(Refresh now|See details|Error fetching data|Couldn.t load the data)'
+            }|ForEach-Object{"$title - $($_.Current.Name)"})
             $seen++
             Write-Host "Opened $title"
            }
           }
           Write-Host "Pages activated: $seen"
-          $engine=@(Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe'") 
+          $engine=@(Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe'")
           if($engine.Count -ne 1){throw 'Expected exactly one Power BI engine on this fresh runner.'}
           $port=@(Get-NetTCPConnection -State Listen -OwningProcess $engine[0].ProcessId|Select-Object -ExpandProperty LocalPort -Unique)[0]
           if(!$port){throw 'No engine listener'}
@@ -166,6 +171,15 @@ jobs:
           using var conn=new AdomdConnection($"Data Source=localhost:{port};Connect Timeout=15;");
           conn.Open();
           using var cmd=conn.CreateCommand();
+          cmd.CommandText="EVALUATE ROW(\"Calendar\",COUNTROWS('Calendar'),\"Shift\",COUNTROWS('Shift'),\"Dispatch\",COUNTROWS('Dispatch'),\"Plants\",COUNTROWS('Plants'),\"Options\",COUNTROWS('Options'),\"Market\",COUNTROWS('Market'),\"Accuracy\",COUNTROWS('Accuracy'),\"Quality\",COUNTROWS('Quality'),\"Cases\",COUNTROWS('Cases'))";
+          int[] expected={251,13,251,50,251,12,6,3,3};
+          using(var counts=cmd.ExecuteReader()){
+           if(!counts.Read() || counts.FieldCount!=expected.Length)throw new Exception("Table count query failed");
+           for(int k=0;k<expected.Length;k++){
+            Console.WriteLine($"{counts.GetName(k)} {counts[k]}");
+            if(Convert.ToInt64(counts[k])!=expected[k])throw new Exception("Missing rows in "+counts.GetName(k));
+           }
+          }
           cmd.CommandText=File.ReadAllText(args[1]);
           cmd.CommandTimeout=90;
           using var reader=cmd.ExecuteReader();
@@ -185,7 +199,9 @@ jobs:
           '@ | Set-Content "$probe\Program.cs" -Encoding UTF8
           dotnet run --project $probe -- $port "$pwd\DesktopChecks.dax" "$pwd\DesktopResults.csv"
           if($LASTEXITCODE){throw 'Native DAX checks did not pass'}
-          if(Select-String -Path "$dir\report-*.txt" -Pattern 'incomplete or no data|See details|Error fetching data|Couldn.t load the data' -Quiet){throw 'Review report warnings before acceptance.'}
+          if($problems.Count){$problems | Write-Host;throw 'Visible report warnings detected'}
+          $distinct=@(Get-ChildItem "$dir\report-*.png"|Get-FileHash|Select-Object -ExpandProperty Hash -Unique)
+          if($distinct.Count -ne 10){throw 'Expected ten distinct page images'}
           if($seen -ne 10){throw 'Page captures incomplete.'}
       - name: Preserve report-window evidence
         if: always()
