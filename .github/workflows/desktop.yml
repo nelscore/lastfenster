@@ -116,8 +116,21 @@ jobs:
           [void][CaptureBI]::SetForegroundWindow($h)
           Start-Sleep 2
           $controls=@(Get-ElementsBI $main)
-          $refresh=$controls|Where-Object{$_.Current.Name -eq 'Refresh' -and $_.Current.IsEnabled -and $_.Current.ControlType.ProgrammaticName -match 'Button'}|Select-Object -First 1
-          if($refresh){Write-Host "Refresh invoked: $(Invoke-BI $refresh)"}
+          for($i=1;$i -lt $controls.Count;$i++){
+           if($controls[$i].Current.Name -eq 'Close' -and $controls[$i-1].Current.Name -in @('Collaborate and share','Optimize your report for mobile')){
+            try{[void](Invoke-BI $controls[$i])}catch{Write-Host 'Hint already closed'}
+           }
+          }
+          $requested=$false
+          foreach($button in @(Get-ElementsBI $main)){
+           if($button.Current.Name -eq 'Refresh now' -and $button.Current.IsEnabled -and (Invoke-BI $button)){
+            $requested=$true
+            break
+           }
+          }
+          Write-Host "Refresh requested: $requested"
+          Start-Sleep 12
+          Inspect-BI 'loading'
           Start-Sleep 25
           Inspect-BI 'refreshed'
           $pages=(Get-Content powerbi/Lastfenster.Report/definition/pages/pages.json -Raw|ConvertFrom-Json).pageOrder
@@ -128,6 +141,7 @@ jobs:
            if($tab -and (Invoke-BI $tab)){
             Start-Sleep 2
             Save-BIWindow $main "report-$page"
+            @(Get-ElementsBI $main)|ForEach-Object{$_.Current.Name}|Set-Content "$dir\report-$page.txt" -Encoding UTF8
             $seen++
             Write-Host "Opened $title"
            }
@@ -137,7 +151,38 @@ jobs:
           if($engine.Count -ne 1){throw 'Expected exactly one Power BI engine on this fresh runner.'}
           $port=@(Get-NetTCPConnection -State Listen -OwningProcess $engine[0].ProcessId|Select-Object -ExpandProperty LocalPort -Unique)[0]
           if(!$port){throw 'No engine listener'}
-          & ./Verify-Desktop.ps1 -Port $port
+          $probe=Join-Path $env:RUNNER_TEMP 'DesktopProbe'
+          dotnet new console -f net8.0 -o $probe --no-restore
+          dotnet add $probe package Microsoft.AnalysisServices.AdomdClient --version 19.120.4
+          if($LASTEXITCODE){throw 'ADOMD dependency restore failed'}
+          @'
+          using Microsoft.AnalysisServices.AdomdClient;
+          using System.Globalization;
+          CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+          int port=int.Parse(args[0]);
+          if(port<1 || port>65535) throw new Exception("Invalid port");
+          using var conn=new AdomdConnection($"Data Source=localhost:{port};Connect Timeout=15;");
+          conn.Open();
+          using var cmd=conn.CreateCommand();
+          cmd.CommandText=File.ReadAllText(args[1]);
+          cmd.CommandTimeout=90;
+          using var reader=cmd.ExecuteReader();
+          using var result=new StreamWriter(args[2]);
+          result.WriteLine("Check,Actual,Expected,Tolerance,Result");
+          int total=0,failed=0;
+          while(reader.Read()){
+           string line=string.Join(",",Enumerable.Range(0,5).Select(i=>"\""+Convert.ToString(reader.GetValue(i))!.Replace("\"","\"\"")+"\""));
+           Console.WriteLine(line);
+           result.WriteLine(line);
+           total++;
+           if(reader.IsDBNull(1) || Convert.ToString(reader[4])!="PASS" ||
+              Math.Abs(Convert.ToDouble(reader[1])-Convert.ToDouble(reader[2]))>Convert.ToDouble(reader[3]))failed++;
+          }
+          Console.WriteLine($"{total-failed}/{total} numeric checks passed");
+          return total==24 && failed==0 ? 0 : 1;
+          '@ | Set-Content "$probe\Program.cs" -Encoding UTF8
+          dotnet run --project $probe -- $port "$pwd\DesktopChecks.dax" "$pwd\DesktopResults.csv"
+          if($LASTEXITCODE){throw 'Native DAX checks did not pass'}
           if($seen -ne 10){throw 'Page captures incomplete.'}
       - name: Preserve report-window evidence
         if: always()
