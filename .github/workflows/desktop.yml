@@ -1,0 +1,142 @@
+name: Power BI Desktop acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Microsoft-signed Desktop for this job
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Join-Path $env:RUNNER_TEMP 'PBIDesktopSetup_x64.exe'
+          curl.exe --retry 3 -fsSL https://download.microsoft.com/download/8/8/0/880BCA75-79DD-466A-927D-1ABF1F5454B0/PBIDesktopSetup_x64.exe -o $setup
+          if ($LASTEXITCODE -ne 0) { throw 'Microsoft download failed' }
+          $signature = Get-AuthenticodeSignature $setup
+          if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,'){throw 'Microsoft signature check failed'}
+          $installer = Start-Process $setup -ArgumentList '-quiet -norestart LANGUAGE=en-US ACCEPT_EULA=1 ENABLECXP=0' -PassThru -Wait
+          if($installer.ExitCode -notin @(0,3010)){throw "Installer exit code $($installer.ExitCode)"}
+          Expand-Archive PowerBI.zip -DestinationPath . -Force
+      - name: Exercise native report and local DAX engine
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class CaptureBI {
+           [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+           [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h,int cmd);
+           [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+           [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+          }
+          '@
+          $dir = (New-Item -Type Directory -Path evidence -Force).FullName
+          $exe = "$env:ProgramFiles\Microsoft Power BI Desktop\bin\PBIDesktop.exe"
+          $project = (Resolve-Path "powerbi\Lastfenster.pbip").Path
+          $root = [System.Windows.Automation.AutomationElement]::RootElement
+          function Get-WindowsBI {
+           $all = $root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
+           foreach($a in $all){if((Get-Process -Id $a.Current.ProcessId -ErrorAction SilentlyContinue).ProcessName -eq 'PBIDesktop'){ $a }}
+          }
+          function Save-BIWindow($win,$file) {
+           $handle = [IntPtr]$win.Current.NativeWindowHandle
+           $rect = $win.Current.BoundingRectangle
+           if($rect.Width -lt 10 -or $rect.Height -lt 10 -or $rect.Width -gt 6000 -or $rect.Height -gt 6000){return}
+           $bmp = New-Object System.Drawing.Bitmap([int]$rect.Width,[int]$rect.Height)
+           $ctx = [Drawing.Graphics]::FromImage($bmp)
+           $dc = $ctx.GetHdc()
+           try { $ok = [CaptureBI]::PrintWindow($handle,$dc,2) } finally {$ctx.ReleaseHdc($dc);$ctx.Dispose()}
+           if($ok){$bmp.Save("$dir\$file.png",[Drawing.Imaging.ImageFormat]::Png)}
+           $bmp.Dispose()
+          }
+          function Get-ElementsBI($win) {
+           $win.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+          }
+          function Invoke-BI($element){
+           foreach($pattern in @([System.Windows.Automation.InvokePattern]::Pattern,[System.Windows.Automation.SelectionItemPattern]::Pattern)){
+              $control=$null
+              if($element.TryGetCurrentPattern($pattern,[ref]$control)){
+                if($pattern -eq [System.Windows.Automation.InvokePattern]::Pattern){$control.Invoke()}else{$control.Select()}
+                return $true
+              }
+           }
+           return $false
+          }
+          function Inspect-BI($stage){
+           $j=0
+           foreach($win in @(Get-WindowsBI)){
+            $j++
+            Write-Host "$stage window $j $($win.Current.Name)"
+            Save-BIWindow $win "$stage-$j"
+            $items=@(Get-ElementsBI $win)
+            $labels=@($items|ForEach-Object{if($_.Current.Name){$_.Current.ControlType.ProgrammaticName+' '+$_.Current.Name}})
+            $labels|Set-Content "$dir\$stage-$j.txt" -Encoding UTF8
+            $labels|Select-Object -First 30|ForEach-Object{Write-Host $_.Substring(0,[math]::Min($_.Length,180))}
+           }
+          }
+          Write-Host "Interactive $([Environment]::UserInteractive), desktop $((Get-Item $exe).VersionInfo.ProductVersion)"
+          $process=Start-Process -FilePath $exe -ArgumentList ('"'+$project+'"') -PassThru
+          Start-Sleep 35
+          Inspect-BI 'startup'
+          for($n=0;$n -lt 15;$n++){
+           $windows=@(Get-WindowsBI)
+           foreach($win in $windows){
+             $controls=@(Get-ElementsBI $win)
+             $choice=$controls|Where-Object{$_.Current.Name -in @('Not now','Maybe later','Skip','Got it','Close welcome screen','Apply changes') -and $_.Current.IsEnabled}|Select-Object -First 1
+             if($choice){Write-Host "Startup: $($choice.Current.Name)";[void](Invoke-BI $choice)}
+           }
+           $main=$windows|Where-Object{$_.Current.Name -match 'Lastfenster'}|Select-Object -First 1
+           if($main){break}
+           Start-Sleep 4
+          }
+          Inspect-BI 'opened'
+          if(!$main){throw 'No LASTFENSTER report window. Inspect startup evidence.'}
+          $h=[IntPtr]$main.Current.NativeWindowHandle
+          [void][CaptureBI]::ShowWindowAsync($h,3)
+          [void][CaptureBI]::SetForegroundWindow($h)
+          Start-Sleep 2
+          $controls=@(Get-ElementsBI $main)
+          $refresh=$controls|Where-Object{$_.Current.Name -eq 'Refresh' -and $_.Current.IsEnabled -and $_.Current.ControlType.ProgrammaticName -match 'Button'}|Select-Object -First 1
+          if($refresh){Write-Host "Refresh invoked: $(Invoke-BI $refresh)"}
+          Start-Sleep 25
+          Inspect-BI 'refreshed'
+          $pages=(Get-Content powerbi/Lastfenster.Report/definition/pages/pages.json -Raw|ConvertFrom-Json).pageOrder
+          $seen=0
+          foreach($page in $pages){
+           $title=(Get-Content "powerbi/Lastfenster.Report/definition/pages/$page/page.json" -Encoding UTF8 -Raw|ConvertFrom-Json).displayName
+           $tab=@(Get-ElementsBI $main)|Where-Object{$_.Current.Name -eq $title -or $_.Current.Name -like "$title Page*"}|Select-Object -First 1
+           if($tab -and (Invoke-BI $tab)){
+            Start-Sleep 2
+            Save-BIWindow $main "report-$page"
+            $seen++
+            Write-Host "Opened $title"
+           }
+          }
+          Write-Host "Pages activated: $seen"
+          $engine=@(Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe'") 
+          if($engine.Count -ne 1){throw 'Expected exactly one Power BI engine on this fresh runner.'}
+          $port=@(Get-NetTCPConnection -State Listen -OwningProcess $engine[0].ProcessId|Select-Object -ExpandProperty LocalPort -Unique)[0]
+          if(!$port){throw 'No engine listener'}
+          & ./Verify-Desktop.ps1 -Port $port
+          if($seen -ne 10){throw 'Page captures incomplete.'}
+      - name: Preserve report-window evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-acceptance
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            evidence/
+            DesktopResults.csv
