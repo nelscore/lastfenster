@@ -1,0 +1,69 @@
+name: Validate and package LASTFENSTER
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci_only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci_only@127.0.0.1:5432/postgres
+      PGHOST: 127.0.0.1
+      PGPASSWORD: ci_only
+      DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract versioned source snapshot for CI only
+        run: |
+          unzip -tq Lastfenster-v4.zip
+          unzip -qo Lastfenster-v4.zip -x '.github/*' 'latest.csv'
+          cp latest.csv dashboard/latest.csv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: pip install -r requirements.txt dbt-postgres==1.11.0 pythonnet
+      - name: Rebuild and verify analytics and UI
+        run: sh run.sh
+      - name: Replay database load and reconcile
+        run: python warehouse.py && cd dbt && dbt build --profiles-dir . --target production
+      - name: Check native report and semantic model
+        run: python fetch.py && python verify.py && sh deploy/tom.sh
+      - name: Package and test Docker runtime
+        run: |
+          python deploy/package.py
+          docker compose config -q
+          docker compose up --build --detach
+          python deploy/smoke.py
+          docker image save lastfenster:4.1 | gzip > Lastfenster-linux-amd64.tar.gz
+      - name: Stop runtime
+        if: always()
+        run: docker compose down
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lastfenster-verified
+          if-no-files-found: error
+          path: |
+            deploy/public/
+            Lastfenster-linux-amd64.tar.gz
