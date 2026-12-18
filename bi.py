@@ -24,6 +24,7 @@ tab('Dispatch',d,{'Baseline EUR':'SUM(Dispatch[baseline_eur])','Fixed EUR':'SUM(
 for name,k in [('Calendar','day'),('Shift','start_hour')]:
  rels.append(dict(name='DispatchTo'+name,fromTable='Dispatch',fromColumn=k,toTable=name,toColumn=k))
 r=Path('Lastfenster.Report/definition')
+write(r/'version.json',meta('versionMetadata','1.0.0',version='2.0.0'))
 write(r/'report.json',meta('report',themeCollection={}))
 def uid(n):return f'{n:020}'
 def field(s):

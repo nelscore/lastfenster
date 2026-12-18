@@ -23,7 +23,10 @@ for rel in m['relationships']:
 pd.testing.assert_frame_equal(frames['Plants'],pd.read_csv('plants.csv'))
 pd.testing.assert_frame_equal(frames['Dispatch'].drop(columns='move'),pd.read_csv('schedule.csv'))
 assert sum(frames['Plants'].pm_kW<frames['Plants'].am_kW)==35
+assert read(r/'version.json')=={'$schema':'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json','version':'2.0.0'}
+assert (r/'report.json').is_file()
 for f in r.rglob('*.json'):
+ if f==r/'version.json': continue
  obj=read(f);u=obj['$schema']
  Draft7Validator(reg.contents(u),registry=reg).validate(obj)
  if f.name=='visual.json':
@@ -31,7 +34,7 @@ for f in r.rglob('*.json'):
    for proj in p['projections']:
     kind,info=next(iter(proj['field'].items()))
     assert info['Property'] in fields[info['Expression']['SourceRef']['Entity']][kind]
-print('PASS Microsoft PBIR schemas, visual field bindings, relationships and embedded data:',len(list(r.rglob('*.json'))),'report files')
+print('PASS explicit version metadata, Microsoft PBIR schemas, visual field bindings, relationships and embedded data:',len(list(r.rglob('*.json'))),'report files')
 pages=read(r/'pages/pages.json')
 assert len(set(pages['pageOrder']))==10 and pages['activePageName'] in pages['pageOrder']
 for key in pages['pageOrder']:
