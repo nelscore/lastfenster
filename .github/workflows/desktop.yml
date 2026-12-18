@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/desktop.yml']
+    paths: ['.github/workflows/desktop.yml', 'PowerBI.zip']
 permissions:
   contents: read
 jobs:
@@ -74,6 +74,14 @@ jobs:
            return $false
           }
           function Inspect-BI($stage){
+           $fg=[CaptureBI]::GetForegroundWindow()
+           if($fg -ne [IntPtr]::Zero){
+            $active=[System.Windows.Automation.AutomationElement]::FromHandle($fg)
+            if((Get-Process -Id $active.Current.ProcessId).ProcessName -eq 'PBIDesktop'){
+             Save-BIWindow $active "$stage-active"
+             @(Get-ElementsBI $active)|ForEach-Object{$_.Current.Name}|Set-Content "$dir\$stage-active.txt" -Encoding UTF8
+            }
+           }
            $j=0
            foreach($win in @(Get-WindowsBI)){
             $j++
@@ -86,8 +94,9 @@ jobs:
            }
           }
           Write-Host "Interactive $([Environment]::UserInteractive), desktop $((Get-Item $exe).VersionInfo.ProductVersion)"
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--force-renderer-accessibility --disable-gpu"
           $process=Start-Process -FilePath $exe -ArgumentList ('"'+$project+'"') -PassThru
-          Start-Sleep 35
+          Start-Sleep 48
           Inspect-BI 'startup'
           for($n=0;$n -lt 15;$n++){
            $windows=@(Get-WindowsBI)
@@ -97,7 +106,7 @@ jobs:
              if($choice){Write-Host "Startup: $($choice.Current.Name)";[void](Invoke-BI $choice)}
            }
            $main=$windows|Where-Object{$_.Current.Name -match 'Lastfenster'}|Select-Object -First 1
-           if($main){break}
+           if($main -or ($windows.Current.Name -contains 'Issues were found')){break}
            Start-Sleep 4
           }
           Inspect-BI 'opened'
