@@ -1,0 +1,93 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000063",
+  "position": {
+    "x": 225,
+    "y": 350,
+    "width": 1030,
+    "height": 350,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calendar"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "Calendar.month",
+              "nativeQueryRef": "month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "Grid tonnes"
+                }
+              },
+              "queryRef": "Options.Grid tonnes",
+              "nativeQueryRef": "Grid tonnes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "Reduction tonnes"
+                }
+              },
+              "queryRef": "Options.Reduction tonnes",
+              "nativeQueryRef": "Reduction tonnes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "PV MWh"
+                }
+              },
+              "queryRef": "Options.PV MWh",
+              "nativeQueryRef": "PV MWh"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "PV value EUR"
+                }
+              },
+              "queryRef": "Options.PV value EUR",
+              "nativeQueryRef": "PV value EUR"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

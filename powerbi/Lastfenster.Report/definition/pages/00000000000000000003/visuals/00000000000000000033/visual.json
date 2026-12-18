@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000033",
+  "position": {
+    "x": 250,
+    "y": 365,
+    "width": 1000,
+    "height": 335,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "plant"
+                }
+              },
+              "queryRef": "Plants.plant",
+              "nativeQueryRef": "plant"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Mean site peak kW"
+                }
+              },
+              "queryRef": "Plants.Mean site peak kW",
+              "nativeQueryRef": "Mean site peak kW"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Morning kW"
+                }
+              },
+              "queryRef": "Plants.Morning kW",
+              "nativeQueryRef": "Morning kW"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Noon kW"
+                }
+              },
+              "queryRef": "Plants.Noon kW",
+              "nativeQueryRef": "Noon kW"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Observed MWh"
+                }
+              },
+              "queryRef": "Plants.Observed MWh",
+              "nativeQueryRef": "Observed MWh"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Lower noon sites"
+                }
+              },
+              "queryRef": "Plants.Lower noon sites",
+              "nativeQueryRef": "Lower noon sites"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

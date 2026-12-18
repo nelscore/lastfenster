@@ -1,0 +1,69 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000032",
+  "position": {
+    "x": 250,
+    "y": 15,
+    "width": 1000,
+    "height": 330,
+    "z": 2,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "plant"
+                }
+              },
+              "queryRef": "Plants.plant",
+              "nativeQueryRef": "plant"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Morning kW"
+                }
+              },
+              "queryRef": "Plants.Morning kW",
+              "nativeQueryRef": "Morning kW"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Plants"
+                    }
+                  },
+                  "Property": "Noon kW"
+                }
+              },
+              "queryRef": "Plants.Noon kW",
+              "nativeQueryRef": "Noon kW"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

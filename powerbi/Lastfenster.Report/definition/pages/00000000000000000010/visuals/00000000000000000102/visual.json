@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000102",
+  "position": {
+    "x": 225,
+    "y": 15,
+    "width": 1030,
+    "height": 345,
+    "z": 2,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "rate"
+                }
+              },
+              "queryRef": "Cases.rate",
+              "nativeQueryRef": "rate"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "NPV EUR"
+                }
+              },
+              "queryRef": "Cases.NPV EUR",
+              "nativeQueryRef": "NPV EUR"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

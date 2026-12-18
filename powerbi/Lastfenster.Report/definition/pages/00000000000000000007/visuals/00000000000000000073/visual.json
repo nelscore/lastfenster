@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000073",
+  "position": {
+    "x": 225,
+    "y": 350,
+    "width": 1030,
+    "height": 350,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Market"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "Market.month",
+              "nativeQueryRef": "month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Market"
+                    }
+                  },
+                  "Property": "Spot mean"
+                }
+              },
+              "queryRef": "Market.Spot mean",
+              "nativeQueryRef": "Spot mean"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Market"
+                    }
+                  },
+                  "Property": "High EUR"
+                }
+              },
+              "queryRef": "Market.High EUR",
+              "nativeQueryRef": "High EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Market"
+                    }
+                  },
+                  "Property": "Negative hours"
+                }
+              },
+              "queryRef": "Market.Negative hours",
+              "nativeQueryRef": "Negative hours"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

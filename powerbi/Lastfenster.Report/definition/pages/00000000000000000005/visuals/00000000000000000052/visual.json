@@ -1,0 +1,83 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000052",
+  "position": {
+    "x": 225,
+    "y": 15,
+    "width": 1030,
+    "height": 325,
+    "z": 2,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calendar"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "Calendar.month",
+              "nativeQueryRef": "month"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "Forecast EUR"
+                }
+              },
+              "queryRef": "Options.Forecast EUR",
+              "nativeQueryRef": "Forecast EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "Noon EUR"
+                }
+              },
+              "queryRef": "Options.Noon EUR",
+              "nativeQueryRef": "Noon EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Options"
+                    }
+                  },
+                  "Property": "Variance EUR"
+                }
+              },
+              "queryRef": "Options.Variance EUR",
+              "nativeQueryRef": "Variance EUR"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

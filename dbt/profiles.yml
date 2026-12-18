@@ -1,0 +1,16 @@
+lastfenster:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: ':memory:'
+      threads: 1
+    production:
+      type: postgres
+      host: "{{ env_var('PGHOST','localhost') }}"
+      port: 5432
+      user: "{{ env_var('PGUSER','postgres') }}"
+      password: "{{ env_var('PGPASSWORD','') }}"
+      dbname: "{{ env_var('PGDATABASE','postgres') }}"
+      schema: reporting
+      threads: 2

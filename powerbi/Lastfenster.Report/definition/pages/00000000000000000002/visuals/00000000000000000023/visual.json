@@ -1,0 +1,149 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000023",
+  "position": {
+    "x": 235,
+    "y": 170,
+    "width": 1020,
+    "height": 525,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Calendar"
+                    }
+                  },
+                  "Property": "day"
+                }
+              },
+              "queryRef": "Calendar.day",
+              "nativeQueryRef": "day"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shift"
+                    }
+                  },
+                  "Property": "label"
+                }
+              },
+              "queryRef": "Shift.label",
+              "nativeQueryRef": "label"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "Baseline EUR"
+                }
+              },
+              "queryRef": "Dispatch.Baseline EUR",
+              "nativeQueryRef": "Baseline EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "Fixed EUR"
+                }
+              },
+              "queryRef": "Dispatch.Fixed EUR",
+              "nativeQueryRef": "Fixed EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "Flex EUR"
+                }
+              },
+              "queryRef": "Dispatch.Flex EUR",
+              "nativeQueryRef": "Flex EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "Fixed gain EUR"
+                }
+              },
+              "queryRef": "Dispatch.Fixed gain EUR",
+              "nativeQueryRef": "Fixed gain EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "Extra EUR"
+                }
+              },
+              "queryRef": "Dispatch.Extra EUR",
+              "nativeQueryRef": "Extra EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "Moves"
+                }
+              },
+              "queryRef": "Dispatch.Moves",
+              "nativeQueryRef": "Moves"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dispatch"
+                    }
+                  },
+                  "Property": "MWh"
+                }
+              },
+              "queryRef": "Dispatch.MWh",
+              "nativeQueryRef": "MWh"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
