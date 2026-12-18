@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/desktop.yml', 'PowerBI.zip']
+    paths: ['PowerBI.zip']
 permissions:
   contents: read
 jobs:
@@ -131,7 +131,9 @@ jobs:
           Write-Host "Refresh requested: $requested"
           Start-Sleep 12
           Inspect-BI 'loading'
-          Start-Sleep 25
+          $remaining=@(Get-ElementsBI $main)|Where-Object{$_.Current.Name -eq 'Refresh now' -and $_.Current.IsEnabled}|Select-Object -Last 1
+          if($remaining){Write-Host "Refresh tables: $(Invoke-BI $remaining)"}
+          Start-Sleep 33
           Inspect-BI 'refreshed'
           $pages=(Get-Content powerbi/Lastfenster.Report/definition/pages/pages.json -Raw|ConvertFrom-Json).pageOrder
           $seen=0
@@ -183,6 +185,7 @@ jobs:
           '@ | Set-Content "$probe\Program.cs" -Encoding UTF8
           dotnet run --project $probe -- $port "$pwd\DesktopChecks.dax" "$pwd\DesktopResults.csv"
           if($LASTEXITCODE){throw 'Native DAX checks did not pass'}
+          if(Select-String -Path "$dir\report-*.txt" -Pattern 'incomplete or no data|See details|Error fetching data|Couldn.t load the data' -Quiet){throw 'Review report warnings before acceptance.'}
           if($seen -ne 10){throw 'Page captures incomplete.'}
       - name: Preserve report-window evidence
         if: always()
