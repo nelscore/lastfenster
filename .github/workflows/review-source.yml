@@ -1,0 +1,40 @@
+name: Review missing LASTFENSTER source directories
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/review-source.yml']
+permissions: {}
+jobs:
+  prepare:
+    if: github.repository == 'nelscore/lastfenster' && github.actor == 'nelscore' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Add only pinned missing files to a new review branch
+        run: |
+          set -eu
+          echo '37e9375dea4b31d462ad9f9a87d05f651556bdf74103b41641894f1768b98f4e  Lastfenster-v4.zip' | sha256sum -c -
+          python -I - <<'PYTHON'
+          import pathlib, zipfile, hashlib
+          with zipfile.ZipFile('Lastfenster-v4.zip') as z:
+              names=sorted(n for n in z.namelist() if n.split('/')[0] in {'dashboard','deploy','dbt','docs','powerbi'} and not pathlib.Path(n).exists())
+              paths='\n'.join(names)+'\n'
+              if hashlib.sha256(paths.encode()).hexdigest()!='23a20ba765fd4caae4bf9fc739302d35f6bff36b757598dff4d8124399d0211f':
+                  raise ValueError('Unexpected path set')
+              for name in names:
+                  p=pathlib.Path(name)
+                  if p.is_absolute() or '..' in p.parts or p.resolve()!=p.absolute():
+                      raise ValueError(name)
+                  p.parent.mkdir(parents=True,exist_ok=True)
+                  with p.open('xb') as f:
+                      f.write(z.read(name))
+              pathlib.Path('/tmp/lf-paths').write_text(paths)
+          PYTHON
+          git add --pathspec-from-file=/tmp/lf-paths
+          git diff --cached --name-only | diff - /tmp/lf-paths
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Expand verified LASTFENSTER source directories for review'
+          git push origin HEAD:refs/heads/review/lastfenster-source-37e9375d
