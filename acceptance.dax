@@ -1,6 +1,6 @@
 -- Run in Power BI Desktop DAX Query View after Refresh.
 EVALUATE ROW("Sites",[Sites],"Lower",[Lower noon sites],"Moves",[Moves],"Energy",[MWh],
  "Gain",[Fixed gain EUR],"Forecast",[Forecast EUR],"Below zero",[Negative hours])
-EVALUATE SUMMARIZECOLUMNS(Cases[rate],"Annual net",[Annual net EUR],"NPV",[NPV EUR],"ROI",[ROI pct])
-ORDER BY Cases[rate]
+EVALUATE SUMMARIZECOLUMNS('Cases'[rate],"Annual net",[Annual net EUR],"NPV",[NPV EUR],"ROI",[ROI pct])
+ORDER BY 'Cases'[rate]
 EVALUATE SUMMARIZECOLUMNS(Accuracy[series],"WAPE",[WAPE score],"MAE",[MAE score])

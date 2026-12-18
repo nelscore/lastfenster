@@ -80,11 +80,11 @@ for j,(title,axis,measures) in enumerate([
 scenarios=pd.DataFrame({'rate':[50,100,150],'capex':[250000]*3,'opex':[4000]*3,
                         'realization':[.85]*3,'discount':[.07]*3,'years':[10]*3,'peak_delta':[400]*3})
 tab('Cases',scenarios,{
- 'Gross EUR':"IF(HASONEVALUE(Cases[rate]), SUMX(Cases,Cases[rate]*Cases[peak_delta]) + CALCULATE([Noon EUR]-[Peak cap EUR], REMOVEFILTERS('Calendar')))",
- 'Annual net EUR':'IF(HASONEVALUE(Cases[rate]), [Gross EUR] - (1-SELECTEDVALUE(Cases[realization])) * ABS([Gross EUR]) - SELECTEDVALUE(Cases[opex]))',
- 'NPV EUR':'VAR r=SELECTEDVALUE(Cases[discount]) VAR life=SELECTEDVALUE(Cases[years]) RETURN IF(HASONEVALUE(Cases[rate]), [Annual net EUR] * IF(r=0,life,DIVIDE(1-POWER(1+r,-life),r)) - SELECTEDVALUE(Cases[capex]))',
- 'ROI pct':'IF(HASONEVALUE(Cases[rate]),100*(DIVIDE([Annual net EUR]*SELECTEDVALUE(Cases[years]),SELECTEDVALUE(Cases[capex]))-1))',
- 'Payback years':'IF([Annual net EUR]>0,DIVIDE(SELECTEDVALUE(Cases[capex]),[Annual net EUR]))'})
+ 'Gross EUR':"IF(HASONEVALUE('Cases'[rate]), SUMX('Cases','Cases'[rate]*'Cases'[peak_delta]) + CALCULATE([Noon EUR]-[Peak cap EUR], REMOVEFILTERS('Calendar')))",
+ 'Annual net EUR':"IF(HASONEVALUE('Cases'[rate]), [Gross EUR] - (1-SELECTEDVALUE('Cases'[realization])) * ABS([Gross EUR]) - SELECTEDVALUE('Cases'[opex]))",
+ 'NPV EUR':"VAR r=SELECTEDVALUE('Cases'[discount]) VAR life=SELECTEDVALUE('Cases'[years]) RETURN IF(HASONEVALUE('Cases'[rate]), [Annual net EUR] * IF(r=0,life,DIVIDE(1-POWER(1+r,-life),r)) - SELECTEDVALUE('Cases'[capex]))",
+ 'ROI pct':"IF(HASONEVALUE('Cases'[rate]),100*(DIVIDE([Annual net EUR]*SELECTEDVALUE('Cases'[years]),SELECTEDVALUE('Cases'[capex]))-1))",
+ 'Payback years':"IF([Annual net EUR]>0,DIVIDE(SELECTEDVALUE('Cases'[capex]),[Annual net EUR]))"})
 j=10
 path=r/'pages'/uid(j)
 write(path/'page.json',meta('page',name=uid(j),displayName='Investment | simulated EUR per kW-year',displayOption='FitToPage',height=720,width=1280))

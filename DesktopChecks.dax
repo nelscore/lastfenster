@@ -21,10 +21,10 @@ VAR Checks =
         ROW("Check","All native periods","Actual",[Source intervals],"Expected",32931,"Tolerance",0),
         ROW("Check","Ridge day 1 WAPE","Actual",CALCULATE([WAPE score],Accuracy[days]=1,Accuracy[model]="Ridge"),"Expected",2.820602,"Tolerance",0.0001),
         ROW("Check","Seasonal day 7 WAPE","Actual",CALCULATE([WAPE score],Accuracy[days]=7,Accuracy[model]="Seasonal"),"Expected",3.60241,"Tolerance",0.0001),
-        ROW("Check","Low tariff NPV","Actual",CALCULATE([NPV EUR],Cases[rate]=50),"Expected",-246814,"Tolerance",1),
-        ROW("Check","Base tariff NPV","Actual",CALCULATE([NPV EUR],Cases[rate]=100),"Expected",-127413.553,"Tolerance",0.01),
-        ROW("Check","High tariff NPV","Actual",CALCULATE([NPV EUR],Cases[rate]=150),"Expected",-8013,"Tolerance",1),
-        ROW("Check","Annual NPV ignores month","Actual",CALCULATE([NPV EUR],Cases[rate]=100,'Calendar'[month]="2025-01"),"Expected",-127413.553,"Tolerance",0.01)
+        ROW("Check","Low tariff NPV","Actual",CALCULATE([NPV EUR],'Cases'[rate]=50),"Expected",-246814,"Tolerance",1),
+        ROW("Check","Base tariff NPV","Actual",CALCULATE([NPV EUR],'Cases'[rate]=100),"Expected",-127413.553,"Tolerance",0.01),
+        ROW("Check","High tariff NPV","Actual",CALCULATE([NPV EUR],'Cases'[rate]=150),"Expected",-8013,"Tolerance",1),
+        ROW("Check","Annual NPV ignores month","Actual",CALCULATE([NPV EUR],'Cases'[rate]=100,'Calendar'[month]="2025-01"),"Expected",-127413.553,"Tolerance",0.01)
     )
 RETURN
     ADDCOLUMNS(Checks,"Result",IF(NOT ISBLANK([Actual]) && ABS([Actual]-[Expected]) <= [Tolerance],"PASS","FAIL"))

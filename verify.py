@@ -10,6 +10,9 @@ for u in read('schema/list.json'):
  sc=read('schema/'+hashlib.md5(u.encode()).hexdigest()+'.json')
  reg=reg.with_resource(u,Resource.from_contents(sc))
 m=read('powerbi/Lastfenster.SemanticModel/model.bim')['model']
+import re
+for source in [Path('DesktopChecks.dax').read_text(),Path('acceptance.dax').read_text(),*(m['expression'] for t in m['tables'] for m in t['measures'])]:
+ assert not re.search(r"(?<!')\bCases(?=\[|,)",source), 'Quote the DAX reserved name Cases'
 fields={};frames={}
 for t in m['tables']:
  name=t['name']
@@ -26,7 +29,6 @@ assert sum(frames['Plants'].pm_kW<frames['Plants'].am_kW)==35
 assert read(r/'version.json')=={'$schema':'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json','version':'2.0.0'}
 assert (r/'report.json').is_file()
 for f in r.rglob('*.json'):
- if f==r/'version.json': continue
  obj=read(f);u=obj['$schema']
  Draft7Validator(reg.contents(u),registry=reg).validate(obj)
  if f.name=='visual.json':
@@ -34,7 +36,7 @@ for f in r.rglob('*.json'):
    for proj in p['projections']:
     kind,info=next(iter(proj['field'].items()))
     assert info['Property'] in fields[info['Expression']['SourceRef']['Entity']][kind]
-print('PASS explicit version metadata, Microsoft PBIR schemas, visual field bindings, relationships and embedded data:',len(list(r.rglob('*.json'))),'report files')
+print('PASS Microsoft PBIR schemas, visual field bindings, relationships and embedded data:',len(list(r.rglob('*.json'))),'report files')
 pages=read(r/'pages/pages.json')
 assert len(set(pages['pageOrder']))==10 and pages['activePageName'] in pages['pageOrder']
 for key in pages['pageOrder']:

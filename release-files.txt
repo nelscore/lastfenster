@@ -1,9 +1,11 @@
 .dockerignore
 .env.example
 .github/workflows/daily.yml
+.github/workflows/desktop.yml
 .github/workflows/validate.yml
 .gitignore
 DESKTOP.md
+DesktopChecks.dax
 Dockerfile
 HISTORY.md
 Lastfenster-v2.zip
@@ -12,6 +14,8 @@ Lastfenster.pdf
 Lastfenster.xlsx
 PowerBI.zip
 README.md
+START-HERE.md
+Verify-Desktop.ps1
 acceptance.dax
 audit.csv
 battery1.6.csv
@@ -125,6 +129,7 @@ powerbi/Lastfenster.Report/definition/pages/00000000000000000010/visuals/0000000
 powerbi/Lastfenster.Report/definition/pages/00000000000000000010/visuals/00000000000000000103/visual.json
 powerbi/Lastfenster.Report/definition/pages/pages.json
 powerbi/Lastfenster.Report/definition/report.json
+powerbi/Lastfenster.Report/definition/version.json
 powerbi/Lastfenster.SemanticModel/definition.pbism
 powerbi/Lastfenster.SemanticModel/model.bim
 powerbi/Lastfenster.pbip
