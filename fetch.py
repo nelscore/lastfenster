@@ -1,3 +1,4 @@
+import os; os.makedirs("schema",exist_ok=True)
 import json,glob,urllib.request,urllib.parse,concurrent.futures,re,pathlib,hashlib
 def get(u):
  try:

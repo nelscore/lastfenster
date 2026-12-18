@@ -32,3 +32,16 @@ for f in r.rglob('*.json'):
     kind,info=next(iter(proj['field'].items()))
     assert info['Property'] in fields[info['Expression']['SourceRef']['Entity']][kind]
 print('PASS Microsoft PBIR schemas, visual field bindings, relationships and embedded data:',len(list(r.rglob('*.json'))),'report files')
+pages=read(r/'pages/pages.json')
+assert len(set(pages['pageOrder']))==10 and pages['activePageName'] in pages['pageOrder']
+for key in pages['pageOrder']:
+ folder=r/'pages'/key
+ assert read(folder/'page.json')['name']==key
+ assert len(list(folder.glob('visuals/*/visual.json')))==3
+assert frames['Accuracy'].series.is_unique
+for c in frames['Cases'].itertuples():
+ gross=c.rate*c.peak_delta+(frames['Options'].fixed_eur-frames['Options'].shave).sum()
+ net=gross-(1-c.realization)*abs(gross)-c.opex
+ npv=sum(net/(1+c.discount)**t for t in range(1,c.years+1))-c.capex
+ assert abs(npv-{50:-246814,100:-127414,150:-8013}[c.rate])<1
+print('PASS 10 pages, 30 visuals, 3 independent discounted cash-flow references')

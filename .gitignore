@@ -1,0 +1,12 @@
+__pycache__/
+*.tmp
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+.env
+LoadProfile*
+schema/
+*.pyc
+*.inspect.ndjson
+deploy/public/
+Lastfenster-linux-amd64.tar.gz

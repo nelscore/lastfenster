@@ -1,0 +1,31 @@
+EVALUATE
+VAR Checks =
+    UNION(
+        ROW("Check","Plants","Actual",[Sites],"Expected",50,"Tolerance",0),
+        ROW("Check","Lower noon sites","Actual",[Lower noon sites],"Expected",35,"Tolerance",0),
+        ROW("Check","Schedule changes","Actual",[Moves],"Expected",31,"Tolerance",0),
+        ROW("Check","Batch MWh","Actual",[MWh],"Expected",2008,"Tolerance",0),
+        ROW("Check","Baseline EUR","Actual",[Baseline EUR],"Expected",195034.535,"Tolerance",0.01),
+        ROW("Check","Noon EUR","Actual",[Noon EUR],"Expected",128497.13,"Tolerance",0.01),
+        ROW("Check","Gain EUR","Actual",[Fixed gain EUR],"Expected",66537.405,"Tolerance",0.01),
+        ROW("Check","Flex EUR","Actual",[Flex EUR],"Expected",125722.735,"Tolerance",0.01),
+        ROW("Check","Extra EUR","Actual",[Extra EUR],"Expected",2774.395,"Tolerance",0.01),
+        ROW("Check","Date and shift filters","Actual",CALCULATE([Flex EUR],'Calendar'[day]="2025-11-25",'Shift'[start_hour]=18),"Expected",1830.265,"Tolerance",0.01),
+        ROW("Check","Peak cap EUR","Actual",[Peak cap EUR],"Expected",143257.656895,"Tolerance",0.01),
+        ROW("Check","Trading EUR","Actual",[Trading EUR],"Expected",127165.956193,"Tolerance",0.01),
+        ROW("Check","Forecast EUR","Actual",[Forecast EUR],"Expected",128446.695,"Tolerance",0.01),
+        ROW("Check","PV MWh","Actual",[PV MWh],"Expected",448.447193,"Tolerance",0.001),
+        ROW("Check","Reduction tonnes","Actual",[Reduction tonnes],"Expected",154.265834,"Tolerance",0.001),
+        ROW("Check","Negative hours","Actual",[Negative hours],"Expected",576,"Tolerance",0),
+        ROW("Check","Converted hours","Actual",CALCULATE([Converted hours],Quality[year]=2025),"Expected",8760,"Tolerance",0),
+        ROW("Check","All native periods","Actual",[Source intervals],"Expected",32931,"Tolerance",0),
+        ROW("Check","Ridge day 1 WAPE","Actual",CALCULATE([WAPE score],Accuracy[days]=1,Accuracy[model]="Ridge"),"Expected",2.820602,"Tolerance",0.0001),
+        ROW("Check","Seasonal day 7 WAPE","Actual",CALCULATE([WAPE score],Accuracy[days]=7,Accuracy[model]="Seasonal"),"Expected",3.60241,"Tolerance",0.0001),
+        ROW("Check","Low tariff NPV","Actual",CALCULATE([NPV EUR],Cases[rate]=50),"Expected",-246814,"Tolerance",1),
+        ROW("Check","Base tariff NPV","Actual",CALCULATE([NPV EUR],Cases[rate]=100),"Expected",-127413.553,"Tolerance",0.01),
+        ROW("Check","High tariff NPV","Actual",CALCULATE([NPV EUR],Cases[rate]=150),"Expected",-8013,"Tolerance",1),
+        ROW("Check","Annual NPV ignores month","Actual",CALCULATE([NPV EUR],Cases[rate]=100,'Calendar'[month]="2025-01"),"Expected",-127413.553,"Tolerance",0.01)
+    )
+RETURN
+    ADDCOLUMNS(Checks,"Result",IF(NOT ISBLANK([Actual]) && ABS([Actual]-[Expected]) <= [Tolerance],"PASS","FAIL"))
+ORDER BY [Check]
