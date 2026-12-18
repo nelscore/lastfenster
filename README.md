@@ -1,42 +1,46 @@
-# Lastfenster 3.0 | Measured German industrial demand
-[Open dashboard](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/) · [Current source and offline report](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/Lastfenster-v3.zip) · [Power BI project](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/PowerBI.zip)
+# LASTFENSTER 4.1 | Industrial energy decisions
 
-**How representative is a 2 MW batch?** Only four of 50 sites reached a four-hour mean of at least 2 MW during the tested weekday windows (hourly starts 06–18). 35 sites had lower average daily peaks at 12–16 than at 08–12. Whole-site demand cannot identify controllable machines or prove customer savings. The 2025 prices and fictional plant are a separate case.
+**Should a German manufacturer change its shift, automate scheduling or invest in storage?** Test a noon start first. At the illustrative tariff, the battery destroys value. A trial must demonstrate that the batch can move without compromising output or raising the site's billing peak.
 
-**Praxischeck.** Die 50 Betriebe sind keine repräsentative Stichprobe. Nur vier erreichten im untersuchten Zeitfenster einen Vierstundenmittelwert von mindestens 2 MW. Eine verschiebbare Last ist damit nicht nachgewiesen.
+[Open the dashboard](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/) · [Management case](docs/CASE.md) · [Architecture and definitions](docs/METHODS.md) · [Validation](docs/VALIDATION.md) · [Interview and portfolio](docs/PORTFOLIO.md)
 
-Source: Fritz Braeuer (2020), [Load profile data of 50 industrial plants in Germany for one year](https://doi.org/10.5281/zenodo.3899018), version 1.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Two disjoint groups of 20 (2016) and 30 (2017). MD5 verified. Converted interval ends to starts. Removed clock-change dates and 30–31 December 2017 (100 blank intervals). Retained 1,738,560 quarter-hour values. Weekdays include holidays. Daily peak = maximum quarter-hour average in each four-hour window. Comparisons use unrounded data.
+![Overview](docs/LASTFENSTER-Overview.jpg)
 
-Run python plants.py to fetch the two CSVs, verify and aggregate. Then run python bi.py, python checks.py, python fetch.py and python verify.py. See DESKTOP.md for Windows acceptance checks. The third report page uses a separate Plants table. The PBIR schema checks passed. Desktop rendering and DAX engine results remain unverified. Earlier v2 archives retain the two-page report.
+## Evidence
 
-## Lastfenster 2.0 | Industrial energy planning
-[Interactive dashboard · Deutsch / English](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/)
- 
-**Decision.** Pilot the noon shift before buying dispatch software. In the simulated 2025 case the move from 08:00 saves €66,537 (34.1%). Flexibility beyond noon adds €2,774 after 31 moves at €120 each. This does not cover the illustrative €5,000 IT budget. The additional €6,000 initial investment is a scenario input. Five-year ROI = (5 × annual net benefit − upfront cost) / upfront cost. No discounting.
+| Question | Evidence | Boundary |
+|---|---|---|
+| Could a site support the proposed batch? | 50 German plant profiles, 2016–17 | Whole-site readings cannot isolate machines |
+| How much might timing matter? | 2023–24 fixed-hour selection, 2025 spot replay | Simulated NRW batch with no labor impact |
+| Which demand model transfers across horizons? | 35,040 German grid intervals, 191 common targets | National load, no site extrapolation |
+| Should finance approve storage? | 502 daily Pyomo/HiGHS solves, 10-year cash flows | Assumed capex, rates and billing coincidence |
 
-**Empfehlung.** Zunächst den Start um 12 Uhr testen. Bei 251 Arbeitstagen in Nordrhein-Westfalen spart die feste Verschiebung im Modell 34,1 % der Großhandelskosten. Die zusätzliche Flexibilität deckt die angenommenen IT-Kosten nicht. Vor einem Pilotversuch Lastgang, Vertrag und Schichtplan prüfen.
+Independent portfolio project by Nelsan Meher, developed with AI assistance. All operating and financial outcomes are scenarios. No customer engagements, invoices or realized savings are represented.
 
-## Data flow
-1. Energy-Charts snapshots → build.py → validated Berlin workdays → DuckDB windows.sql → schedule.csv → independent Python checks.
-2. Run python forecast.py for the 2025 hourly backtest. Training uses 7,936 rows and strictly lagged workday features. The previous workday MAE is 27.72 €/MWh versus 28.28 for gradient boosting. These predictions never drive the cost analysis.
-3. Run python bi.py and python checks.py. Open powerbi/Lastfenster.pbip in Power BI Desktop with project and enhanced report format support. Load the embedded snapshots with Refresh. Calendar and Shift filter Dispatch, with seven DAX measures. Inspect the monthly chart or use the Daily audit page for individual dates and chosen start hours. JSON and data checked, Desktop rendering unverified.
-4. python refresh.py fetches yesterday in Berlin, or pass YYYY-MM-DD. A validated CSV replaces latest.csv only after successful download. Daily cron example: 15 7 * * * cd /path/to/Lastfenster && /path/to/venv/bin/python refresh.py. Browser Market tab requests yesterday on opening. Neither path changes historical results.
-5. Carbon estimate uses [Umweltbundesamt](https://www.umweltbundesamt.de/themen/klima-energie/energieversorgung/strom-waermeversorgung-in-zahlen) 344 g CO₂/kWh for 2025. Annual factors cannot infer hourly avoided emissions.
- 
-# Lastfenster • Nelsan Meher
-Independent, AI-assisted portfolio simulation. No client data or realized savings.
-https://lastfenster-nelsan.refreshingdate256.chatgpt.site/
+## Run locally
 
-## Reproduce
-Python 3.12, system tzdata. In this directory install with pip install -r requirements.txt then run python build.py and python excel.py. Use normal Python with assertions enabled. Compare audit.csv against the original before replacing inputs. windows.sql runs inside build.py against slots.csv. The latter stores local hour and q (EUR/MWh times 400). data.js contains these same 16 hourly values in order per date for browser use. schedule.csv is the default decision ledger. min_eur is an unconstrained-by-fee daily minimum. flex_eur includes the switching fee but not overhead. Workbook controls affect the fee and overhead only. Brief and QA checks refer to the frozen scenario.
+Unpack the release, then open dashboard/index.html. No API key or web server is required. Classic dashboard retains the original bilingual workspace and dated market refresh. Downloads on the hosted version point to the release itself. In an extracted copy the report is in powerbi/ and the investment model is in dashboard/.
 
-## Provenance
-Bundesnetzagentur | SMARD.de via Fraunhofer ISE Energy-Charts. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-For Y = 2023, 2024, 2025 the included pricesY.json snapshots are from
-https://api.energy-charts.info/price?bzn=DE-LU&start=Y-01-01&end=Y-12-31
-Derived hourly means, workday slices, transformed units, modelled costs and charts. No endorsement. Calendar from python-holidays Germany NW. Check raw timestamps in UTC including the switch to quarters from 2025-10-01 local time. Convert to local dates with Europe/Berlin. Hourly averages assume flat within-hour load. No intermediate price rounding. Use 2023–24 to select one fixed start, then simulate 2025 using next-day prices assumed available before schedule lock. The analysis is retrospective, not a live dispatch service or a preregistered forecast.
+For a deterministic analytics rebuild use Python 3.12, tzdata and Node 22 on Linux. Keep Python assertions enabled.
 
-## Limits
-Hypothetical NRW plant. One uninterrupted batch each eligible weekday. Full exposure to DE-LU spot, with negative prices passed through. No ramp, output change, staff cost, network tariff, tax, demand peak, closure, setup cost or hedging. No penalty for changing the standard shift once. Annual automation overhead is illustrative. Verify feasibility on interval meter data and obtain commercial sign-off before any trial. No future performance claim.
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+./run.sh
+python fetch.py && python verify.py
+```
 
-The Market tab checks a dated snapshot, then GitHub and Energy-Charts if stale. Always read the displayed date. The daily.yml template belongs at .github/workflows/daily.yml and targets 07:23 UTC. A failed validation preserves the previous file. PowerBI.zip contains the generated report project. For the complete offline dashboard extract Lastfenster-v2.zip and open dashboard/index.html.
+The last line fetches Microsoft schemas and needs network access. [Download Power BI](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/PowerBI.zip) · [Docker image](https://lastfenster-nelsan.refreshingdate256.chatgpt.site/Lastfenster-linux-amd64.tar.gz)
+
+For container setup and CI checks see [Deployment](docs/DEPLOYMENT.md). Static hosting needs only the dashboard directory with its release downloads. No credentials ship to browsers.
+
+- **Fresh market day** — python refresh.py fetches the preceding Berlin date and atomically updates latest.csv. Rebuild with python pipeline.py to update the classic offline copy. The 2025 case stays frozen.
+- **Grid revision** — python grid.py downloads 2025 again. Run in a separate checkout to review upstream revisions against the frozen tests.
+- **Plants** — python plants.py requires Zenodo access or the two source CSVs. It verifies MD5s and creates plant_daily.csv. Then python site_forecast.py fits separate daily models per site. This optional path is unverified here. The default release uses audited v3 aggregates.
+- **PostgreSQL 16** — export DATABASE_URL from a secret store, then python warehouse.py --latest. Without it, python warehouse.py --sql emits standalone SQL. Do not load unvalidated external files. For a validated daily delta only, use python refresh.py followed by python warehouse.py --latest-only.
+- **dbt** — install dbt-duckdb and dbt-postgres in a separate environment. From dbt/ run `dbt build --profiles-dir .` for DuckDB or append `--target production` after loading PostgreSQL and setting PGHOST, PGUSER, PGDATABASE and PGPASSWORD.
+- **BI** — The native Power BI report has ten pages including an annual investment comparison. The web dashboard has nine. use [Desktop acceptance steps](DESKTOP.md). Power Query imports embedded snapshots. Rebuild the report with python bi.py after changing inputs. The Excel model ships calculated and editable. Its optional builder investment.mjs requires the OpenAI artifact-tool JS runtime. The original shift workbook remains available separately.
+- **Delivery** — GitHub Actions includes the existing daily snapshot and a v4 validation workflow with a PostgreSQL service and downloadable static artifact. Hosting is a separate deployment, with no automatic promotion from GitHub.
+
+Earlier release notes in HISTORY.md describe the old versions only.
