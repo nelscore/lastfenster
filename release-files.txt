@@ -23,6 +23,7 @@ battery2.0.csv
 bi.py
 build.py
 checks.py
+compare_model.py
 compose.yaml
 dashboard/4.ttf
 dashboard/7.ttf
@@ -30,6 +31,7 @@ dashboard/Inter-OFL.txt
 dashboard/Investment.xlsx
 dashboard/Lastfenster.pdf
 dashboard/Lastfenster.xlsx
+dashboard/README.md
 dashboard/a.css
 dashboard/app.js
 dashboard/classic.html
