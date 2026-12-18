@@ -28,10 +28,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Extract versioned source snapshot for CI only
+      - name: Verify native sources before rebuilding
         run: |
-          unzip -tq Lastfenster-v4.zip
-          unzip -qo Lastfenster-v4.zip -x '.github/*' 'latest.csv'
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          paths=Path('release-files.txt').read_text().splitlines()
+          assert len(paths)==len(set(paths)) and all(Path(p).is_file() for p in paths)
+          with ZipFile('PowerBI.zip') as z:
+              files={p for p in paths if p.startswith('powerbi/')}
+              assert files=={n for n in z.namelist() if n.startswith('powerbi/') and not n.endswith('/')}
+              for p in files:
+                  assert z.read(p)==Path(p).read_bytes(),p
+          PY
           cp latest.csv dashboard/latest.csv
       - uses: actions/setup-python@v5
         with:
@@ -45,7 +54,10 @@ jobs:
           dotnet-version: '8.0.x'
       - run: pip install -r requirements.txt dbt-postgres==1.11.0 pythonnet
       - name: Rebuild and verify analytics and UI
-        run: sh run.sh
+        run: |
+          sh run.sh
+          git diff --exit-code --stat -- powerbi/Lastfenster.Report/
+          python compare_model.py
       - name: Replay database load and reconcile
         run: python warehouse.py && cd dbt && dbt build --profiles-dir . --target production
       - name: Check native report and semantic model
