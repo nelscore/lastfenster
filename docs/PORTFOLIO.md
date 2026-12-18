@@ -53,4 +53,4 @@ Independent portfolio simulation using Braeuer's industrial profiles and Fraunho
 
 **What would you request from a factory?** Quarter-hour meter and submeter data, order and machine histories, shift constraints, tariff clauses, production output, weather location and maintenance events. I would validate energy per tonne and billing peak on a controlled pilot.
 
-**What is still unverified?** Power BI Desktop execution, raw site forecasts. The Actions tab records container and hosted test status. Local PostgreSQL and dbt checks passed. The published dashboard is a historical decision tool.
+**What is still unverified?** Raw plant-level forecast reproduction, manual save/reopen behavior and every possible filter combination. Windows Desktop rendered ten pages and executed 24 passing DAX checks. The Actions tab records container and hosted test status. Local PostgreSQL and dbt checks passed. The published dashboard is a historical decision tool.

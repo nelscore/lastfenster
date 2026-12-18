@@ -42,6 +42,14 @@ The initial release was assessed without Power BI Desktop or Excel Desktop. See 
 
 Power BI Desktop 2.161.851.0 ran on a disposable Windows runner. The first attempt revealed a report opening problem. Adding definition/version.json made the project open. The second attempt activated ten tabs but left empty visuals. The third reached the DAX engine and caught the reserved name Cases. The generator and both DAX files now quote it.
 
+- [Windows run 4](https://github.com/nelscore/lastfenster/actions/runs/50272775875) refreshed the model, produced ten populated page screenshots and returned 24 PASS rows. Its final warning check failed because stale accessibility text remained after the visible refresh banner disappeared. The follow-up checks all nine row counts, visible warning controls and distinct screenshots.
 - Run [the Windows acceptance job](https://github.com/nelscore/lastfenster/actions/workflows/desktop.yml) on the matching source commit. Inspect the DesktopResults.csv values and the ten report PNGs in its artifact. Never interpret tab activation as proof of data refresh.
 - Local verification checks 43 files, 30 visual bindings and the missing-version regression. The refreshed pipeline compares model definitions exactly and tolerates only small floating point differences in embedded source snapshots.
 - [The Linux job](https://github.com/nelscore/lastfenster/actions/workflows/validate.yml) also tests PostgreSQL, dbt and Docker. Passes on earlier snapshot builds do not cover later code changes.
+## Final native acceptance
+
+[Windows run 6](https://github.com/nelscore/lastfenster/actions/runs/50274561056) passed on 18 December 2026. All nine imported tables returned their expected row counts. All 24 DAX checks passed. The runner captured ten distinct default pages. Each screenshot has visible data, including the three investment cases. The screenshots show the runner's English locale and a reduced zoom level.
+
+[Results CSV](DesktopResults.csv) · [Original screenshots, CSV and hashes](Windows.zip) · [Direct-source Linux build](https://github.com/nelscore/lastfenster/actions/runs/50273833607)
+
+The checks cover the supplied snapshot and selected filter contexts. They do not validate every slicer interaction, print layout, sign-in, cloud refresh or save/reopen behavior. The NPV of −€127,413.55 for the €100/kW-year case is a scenario output.
