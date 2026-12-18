@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000083",
+  "position": {
+    "x": 225,
+    "y": 350,
+    "width": 1030,
+    "height": 350,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Accuracy"
+                    }
+                  },
+                  "Property": "days"
+                }
+              },
+              "queryRef": "Accuracy.days",
+              "nativeQueryRef": "days"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Accuracy"
+                    }
+                  },
+                  "Property": "series"
+                }
+              },
+              "queryRef": "Accuracy.series",
+              "nativeQueryRef": "series"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Accuracy"
+                    }
+                  },
+                  "Property": "MAE score"
+                }
+              },
+              "queryRef": "Accuracy.MAE score",
+              "nativeQueryRef": "MAE score"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Accuracy"
+                    }
+                  },
+                  "Property": "RMSE score"
+                }
+              },
+              "queryRef": "Accuracy.RMSE score",
+              "nativeQueryRef": "RMSE score"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Accuracy"
+                    }
+                  },
+                  "Property": "WAPE score"
+                }
+              },
+              "queryRef": "Accuracy.WAPE score",
+              "nativeQueryRef": "WAPE score"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Accuracy"
+                    }
+                  },
+                  "Property": "coverage score"
+                }
+              },
+              "queryRef": "Accuracy.coverage score",
+              "nativeQueryRef": "coverage score"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

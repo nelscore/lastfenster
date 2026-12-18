@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000093",
+  "position": {
+    "x": 225,
+    "y": 350,
+    "width": 1030,
+    "height": 350,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Quality"
+                    }
+                  },
+                  "Property": "year"
+                }
+              },
+              "queryRef": "Quality.year",
+              "nativeQueryRef": "year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Quality"
+                    }
+                  },
+                  "Property": "Source intervals"
+                }
+              },
+              "queryRef": "Quality.Source intervals",
+              "nativeQueryRef": "Source intervals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Quality"
+                    }
+                  },
+                  "Property": "Converted hours"
+                }
+              },
+              "queryRef": "Quality.Converted hours",
+              "nativeQueryRef": "Converted hours"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Quality"
+                    }
+                  },
+                  "Property": "Operating days"
+                }
+              },
+              "queryRef": "Quality.Operating days",
+              "nativeQueryRef": "Operating days"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

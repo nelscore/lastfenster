@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "00000000000000000103",
+  "position": {
+    "x": 225,
+    "y": 380,
+    "width": 1030,
+    "height": 315,
+    "z": 3,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "rate"
+                }
+              },
+              "queryRef": "Cases.rate",
+              "nativeQueryRef": "rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "Gross EUR"
+                }
+              },
+              "queryRef": "Cases.Gross EUR",
+              "nativeQueryRef": "Gross EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "Annual net EUR"
+                }
+              },
+              "queryRef": "Cases.Annual net EUR",
+              "nativeQueryRef": "Annual net EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "NPV EUR"
+                }
+              },
+              "queryRef": "Cases.NPV EUR",
+              "nativeQueryRef": "NPV EUR"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "ROI pct"
+                }
+              },
+              "queryRef": "Cases.ROI pct",
+              "nativeQueryRef": "ROI pct"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cases"
+                    }
+                  },
+                  "Property": "Payback years"
+                }
+              },
+              "queryRef": "Cases.Payback years",
+              "nativeQueryRef": "Payback years"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
